@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Larry's Concessionnaire</title>
+  <style>
+    body {
+      margin: 0;
+      background: #1a1a1a;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      background: url('header.jpg') no-repeat center center/cover;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    header h1 {
+      font-size: 48px;
+      color: #e63946;
+      margin: 0;
+    }
+    header p {
+      color: #ccc;
+      font-size: 18px;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: #2a2a2a;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #fff;
+      padding: 15px 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    nav button.active {
+      border-bottom: 2px solid #e63946;
+    }
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      background: #2a2a2a;
+      padding: 15px;
+    }
+    .filters label {
+      font-size: 14px;
+    }
+    .filters select,
+    .filters input[type="text"] {
+      background: #333;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 5px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .card {
+      background: #2b2b2b;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card img {
+      width: 100%;
+      display: block;
+    }
+    .badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: #e63946;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 0 0 0 5px;
+    }
+    .card-content {
+      padding: 15px;
+    }
+    .card-content h3 {
+      margin: 0 0 5px;
+      font-size: 18px;
+    }
+    .price {
+      color: #e63946;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .details {
+      font-size: 12px;
+      color: #ccc;
+    }
+
+    /* Responsive optimization */
+    @media(max-width:600px) {
+      nav button {
+        flex: 1 1 50%;
+      }
+      .filters {
+        flex-direction: column;
+        align-items: center;
+      }
+      .filters label {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LARRY'S</h1>
+    <p>Concessionnaire Larry's</p>
+  </header>
+
+  <nav id="categoryNav">
+    <button class="active" data-category="all">Tous</button>
+    <button data-category="2places">2 Places</button>
+    <button data-category="4places">4 Places</button>
+    <button data-category="4x4">4x4</button>
+    <button data-category="supersportive">Supersportive</button>
+    <button data-category="motos">Motos</button>
+  </nav>
+
+  <div class="filters">
+    <label>Tri:
+      <select id="sortSelect">
+        <option value="desc">Prix décroissant</option>
+        <option value="asc">Prix croissant</option>
+      </select>
+    </label>
+    <label>Recherche:
+      <input type="text" id="searchInput" placeholder="Nom du véhicule">
+    </label>
+  </div>
+
+  <div class="cards" id="cardsContainer">
+    <div class="card" data-price="1150000" data-category="supersportive" data-name="Grotti FXK">
+      <img src="Ferrari-FXXk-Photoroom.png" alt="Grotti FXK">
+      <span class="badge">Supersportive</span>
+      <div class="card-content">
+        <h3>Grotti FXK</h3>
+        <div class="price">1 150 000 €</div>
+        <div class="details">Carte grise: 2/3<br>Performance: Origine<br>Ajouté le 01/08/2025</div>
+      </div>
+    </div>
+    <div class="card" data-price="1100000" data-category="supersportive" data-name="Pegasi Sinr">
+      <img src="car2.jpg" alt="Pegasi Sinr">
+      <span class="badge">Supersportive</span>
+      <div class="card-content">
+        <h3>Pegasi Sinr</h3>
+        <div class="price">1 100 000 €</div>
+        <div class="details">Carte grise: 2/3<br>Performance: Origine<br>Ajouté le 19/06/2025</div>
+      </div>
+    </div>
+    <div class="card" data-price="750000" data-category="4places" data-name="Benefactor Expedition E500">
+      <img src="car3.jpg" alt="Benefactor Expedition E500">
+      <span class="badge">4 Places</span>
+      <div class="card-content">
+        <h3>Benefactor Expedition E500</h3>
+        <div class="price">750 000 €</div>
+        <div class="details">Carte grise: 2/3<br>Performance: Origine<br>Ajouté le 26/07/2025</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sortSelect = document.getElementById('sortSelect');
+    const searchInput = document.getElementById('searchInput');
+    const cardsContainer = document.getElementById('cardsContainer');
+    const categoryButtons = document.querySelectorAll('#categoryNav button');
+
+    let activeCategory = 'all';
+
+    function filterAndSortCards() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const order = sortSelect.value;
+      const cards = Array.from(cardsContainer.querySelectorAll('.card'));
+
+      cards.forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const category = card.dataset.category;
+        const matchesCategory = (activeCategory === 'all' || category === activeCategory);
+        const matchesSearch = name.includes(searchTerm);
+        if (matchesCategory && matchesSearch) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      const visibleCards = cards.filter(c => c.style.display !== 'none');
+
+      visibleCards.sort((a, b) => {
+        const priceA = parseInt(a.dataset.price);
+        const priceB = parseInt(b.dataset.price);
+        return order === 'asc' ? priceA - priceB : priceB - priceA;
+      });
+
+      visibleCards.forEach(card => cardsContainer.appendChild(card));
+    }
+
+    sortSelect.addEventListener('change', filterAndSortCards);
+    searchInput.addEventListener('input', filterAndSortCards);
+
+    categoryButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        categoryButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.category;
+        filterAndSortCards();
+      });
+    });
+  </script>
+</body>
+</html>
